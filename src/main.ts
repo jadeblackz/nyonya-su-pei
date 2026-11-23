@@ -60,6 +60,7 @@ guestButtons.forEach((btn) => {
 })
 
 async function submitBooking(form: HTMLFormElement, note: HTMLElement, button: HTMLButtonElement) {
+  if (button.disabled) return
   const originalButtonText = button.textContent || 'Send my request'
   const hint = document.getElementById('book-form-hint')
   const formData = new FormData(form)
@@ -88,9 +89,10 @@ async function submitBooking(form: HTMLFormElement, note: HTMLElement, button: H
     if (!response.ok || result.success === false) throw new Error('Web3Forms submission failed')
     note.textContent = 'Thank you. We will confirm by phone or WhatsApp.'
     if (hint) hint.hidden = true
+    form.reset()
+    button.textContent = 'Request sent'
   } catch {
     note.textContent = FORM_ERROR_MESSAGE
-  } finally {
     button.disabled = false
     button.textContent = originalButtonText
   }
@@ -111,6 +113,7 @@ bookForm?.addEventListener('submit', (e) => {
 const WAITLIST_WEB3FORMS_ACCESS_KEY = '74f157b2-f1ea-481b-a896-c4c7d1722bee'
 
 async function submitWaitlist(form: HTMLFormElement, note: HTMLElement, button: HTMLButtonElement) {
+  if (button.disabled) return
   const originalButtonText = button.textContent || 'Join the waiting list'
   const formData = new FormData(form)
   const payload = {
@@ -136,9 +139,10 @@ async function submitWaitlist(form: HTMLFormElement, note: HTMLElement, button: 
     const result = (await response.json()) as { success?: boolean }
     if (!response.ok || result.success === false) throw new Error('Web3Forms submission failed')
     note.textContent = 'You are on the waiting list. We will write when the kitchen opens.'
+    form.reset()
+    button.textContent = 'Added to the list'
   } catch {
     note.textContent = FORM_ERROR_MESSAGE
-  } finally {
     button.disabled = false
     button.textContent = originalButtonText
   }
